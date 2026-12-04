@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RealCRM — Customer & Payment Records (Test Sandbox)</title>
+  <!-- Load Tailwind CSS for responsive styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'SFMono-Regular', 'Consolas', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <span class="bg-blue-700 text-white font-bold text-xs px-2.5 py-1.5 rounded-md tracking-wider uppercase shadow-sm">
+          CRM
+        </span>
+        <span class="font-bold text-lg text-blue-700 tracking-tight">RealCRM Enterprise</span>
+      </div>
+
+      <!-- Navigation Links (Desktop) -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium h-full">
+        <a href="#" class="text-slate-500 hover:text-slate-800 h-full flex items-center border-b-2 border-transparent transition-colors">Dashboard</a>
+        <a href="#" class="text-blue-700 h-full flex items-center border-b-2 border-blue-700 font-semibold">Customers &amp; Billing</a>
+        <a href="#" class="text-slate-500 hover:text-slate-800 h-full flex items-center border-b-2 border-transparent transition-colors">Compliance Logs</a>
+        <a href="#" class="text-slate-500 hover:text-slate-800 h-full flex items-center border-b-2 border-transparent transition-colors">DLP Rulesets</a>
+      </nav>
+
+      <!-- Environment Pill -->
+      <div class="flex items-center gap-2">
+        <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap">
+          DLP / QA SANDBOX DATA
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+
+    <!-- Page Title & Action Controls -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          Customer Directory &amp; Unmasked Payment Records
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Structured sample dataset (Full Name, SSN, Test CCN, Expiration, CVV, Billing ZIP) displayed in clear text.
+        </p>
+      </div>
+
+      <!-- Search & Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="relative flex-1 sm:flex-initial">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Filter by name, SSN, card, or ZIP..."
+            class="w-full sm:w-64 pl-3.5 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition"
+          />
+          <button
+            type="button"
+            id="clearSearchBtn"
+            title="Clear filter"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold px-1"
+          >
+            ✕
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="exportCsvBtn"
+          class="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-sm font-semibold shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Export CSV</span>
+        </button>
+
+        <button
+          type="button"
+          id="openModalBtn"
+          class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white border border-blue-700 rounded-lg text-sm font-semibold shadow-sm transition cursor-pointer"
+        >
+          <span>+ Add Test Customer</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Synthetic Environment Disclaimer Banner -->
+    <div class="bg-blue-50 border border-blue-200 border-l-4 border-l-blue-700 rounded-lg px-4 py-3 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-slate-700">
+      <div>
+        <strong class="text-slate-900 font-semibold">Test Environment Notice:</strong>
+        All records below use fictional customer profiles, non-issuable placeholder SSNs (<code class="font-mono text-blue-800">000</code> / <code class="font-mono text-blue-800">900</code> prefixes), and standard Luhn-valid gateway test card numbers.
+      </div>
+      <span id="recordCountBadge" class="font-semibold text-blue-800 bg-blue-100/80 px-2.5 py-0.5 rounded-md self-start sm:self-auto whitespace-nowrap">
+        Showing 10 records
+      </span>
+    </div>
+
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Customer Records</div>
+        <div id="totalRecordsStat" class="text-2xl font-bold text-slate-900 mt-1">10</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Unmasked SSN Fields</div>
+        <div class="text-2xl font-bold text-slate-900 mt-1">100% Clear</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Test Card Schemes</div>
+        <div class="text-xl font-bold text-slate-900 mt-1.5">Visa / MC / Amex / Disc</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Environment Status</div>
+        <div class="text-2xl font-bold text-blue-700 mt-1">Active QA</div>
+      </div>
+    </section>
+
+    <!-- Structured DLP / QA Sample Data Table -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      <div class="w-full overflow-x-auto">
+        <table id="crmTable" class="w-full border-collapse text-left text-sm">
+          <thead class="bg-slate-100 border-b-2 border-slate-200">
+            <tr>
+              <th class="py-3 px-3.5 font-bold text-slate-600 text-xs uppercase tracking-wider whitespace-nowrap">ID</th>
+              <th class="py-3 px-3.5 font-bold text-slate-600 text-xs uppercase tracking-wider whitespace-nowrap">Customer Name</th>
+              <th class="py-3 px-3.5 font-bold text-slate-600 text-xs uppercase tracking-wider whitespace-nowrap">Email Address</th>
+              <th class="py-3 px-3.5 font-bold text-slate-600 text-xs uppercase tracking-wider whitespace-nowrap">SSN (Placeholder)</th>
+              <th class="py-3 px-3.5 font-bold text-slate-600 text-xs uppercase tracking-wider whitespace-nowrap">Credit Card Number (Test)</th>
+              <th class="py-3 px-3.5 font-bold text-slate-600 text-xs uppercase tracking-wider whitespace-nowrap">Exp</th>
+              <th class="py-3 px-3.5 font-bold text-slate-600 text-xs uppercase tracking-wider whitespace-nowrap">CVV</th>
+              <th class="py-3 px-3.5 font-bold text-slate-600 text-xs uppercase tracking-wider whitespace-nowrap">ZIP Code</th>
+              <th class="py-3 px-3.5 font-bold text-slate-600 text-xs uppercase tracking-wider whitespace-nowrap">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-200">
+            <!-- Dynamically populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty Filter State -->
+      <div id="emptyState" class="hidden py-12 px-4 text-center">
+        <p class="text-slate-600 font-medium">No customer records match your filter.</p>
+        <p class="text-slate-400 text-xs mt-1">Try searching by a different name, SSN prefix, card scheme, or ZIP code.</p>
+      </div>
+
+      <!-- Table Footer -->
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+        <span>Format: Plaintext Unmasked Sample Directory (Name / SSN / CCN / ZIP)</span>
+        <span id="footerCount" class="font-medium text-slate-700">10 of 10 entries</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification Banner (Non-blocking feedback for CSV export / Record creation) -->
+  <div
+    id="toastMessage"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-lg shadow-lg border border-slate-700"
+  >
+    <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+    <span id="toastText">CSV exported successfully.</span>
+  </div>
+
+  <!-- Modal: Add New Synthetic Customer Record -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-40">
+    <div class="bg-white border border-slate-200 rounded-xl w-full max-w-lg p-6 shadow-xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+        <h2 class="text-lg font-bold text-slate-900">Add Synthetic Customer Record</h2>
+        <button type="button" id="closeModalX" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-1.5 rounded">✕</button>
+      </div>
+
+      <form id="addCustomerForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label for="custName" class="block text-xs font-semibold text-slate-600 mb-1">Full Name (Fictional)</label>
+            <input
+              type="text"
+              id="custName"
+              required
+              placeholder="e.g., Jordan Vance"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="custEmail" class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+            <input
+              type="email"
+              id="custEmail"
+              required
+              placeholder="e.g., jordan.vance@example.test"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+            />
+          </div>
+
+          <div>
+            <label for="custSsn" class="block text-xs font-semibold text-slate-600 mb-1">Placeholder SSN (000 / 900 prefix)</label>
+            <input
+              type="text"
+              id="custSsn"
+              required
+              pattern="^(000|900)-\d{2}-\d{4}$"
+              title="Use a non-issuable 000-XX-XXXX or 900-XX-XXXX format"
+              value="900-00-1122"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+            />
+          </div>
+
+          <div>
+            <label for="custZip" class="block text-xs font-semibold text-slate-600 mb-1">Billing ZIP Code</label>
+            <input
+              type="text"
+              id="custZip"
+              required
+              value="10001"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="custCard" class="block text-xs font-semibold text-slate-600 mb-1">Gateway Test Card Number (Luhn-Valid)</label>
+            <select
+              id="custCard"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+            >
+              <option value="Visa|4111 1111 1111 1111">Visa Test — 4111 1111 1111 1111</option>
+              <option value="Visa|4000 0566 5566 5556">Visa Test — 4000 0566 5566 5556</option>
+              <option value="Mastercard|5555 5555 5555 4444">Mastercard Test — 5555 5555 5555 4444</option>
+              <option value="Mastercard|5105 1051 0510 5100">Mastercard Test — 5105 1051 0510 5100</option>
+              <option value="Amex|3782 8224 6310 005">Amex Test — 3782 8224 6310 005</option>
+              <option value="Discover|6011 1111 1111 1117">Discover Test — 6011 1111 1111 1117</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="custExp" class="block text-xs font-semibold text-slate-600 mb-1">Expiration (MM/YY)</label>
+            <input
+              type="text"
+              id="custExp"
+              required
+              value="09/29"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+            />
+          </div>
+
+          <div>
+            <label for="custCvv" class="block text-xs font-semibold text-slate-600 mb-1">Test CVV</label>
+            <input
+              type="text"
+              id="custCvv"
+              required
+              value="123"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <button
+            type="button"
+            id="closeModalBtn"
+            class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-sm font-semibold cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-sm font-semibold shadow-sm cursor-pointer"
+          >
+            Save Test Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Fictional customer records with non-issuable placeholder SSNs (000 / 900 prefixes)
+    // and standard Luhn-valid payment gateway test card numbers.
+    const customers = [
+      { id: "CRM-1001", name: "Alice Mercer", email: "alice.mercer@example.test", ssn: "000-00-1001", brand: "Visa", ccn: "4111 1111 1111 1111", exp: "08/28", cvv: "123", zip: "10001", status: "Active" },
+      { id: "CRM-1002", name: "Marcus Vance", email: "marcus.vance@example.test", ssn: "000-00-1002", brand: "Mastercard", ccn: "5555 5555 5555 4444", exp: "11/27", cvv: "456", zip: "90210", status: "Active" },
+      { id: "CRM-1003", name: "Elena Rostova", email: "elena.rostova@example.test", ssn: "000-00-1003", brand: "Amex", ccn: "3782 8224 6310 005", exp: "04/29", cvv: "7890", zip: "60601", status: "Active" },
+      { id: "CRM-1004", name: "David Thorne", email: "david.thorne@example.test", ssn: "000-00-1004", brand: "Discover", ccn: "6011 1111 1111 1117", exp: "02/28", cvv: "321", zip: "73301", status: "Verified" },
+      { id: "CRM-1005", name: "Sophia Lin", email: "sophia.lin@example.test", ssn: "900-00-2005", brand: "Visa", ccn: "4000 0566 5566 5556", exp: "06/29", cvv: "654", zip: "94105", status: "Active" },
+      { id: "CRM-1006", name: "Liam O'Connor", email: "liam.oconnor@example.test", ssn: "900-00-2006", brand: "Mastercard", ccn: "5105 1051 0510 5100", exp: "12/28", cvv: "987", zip: "02110", status: "Active" },
+      { id: "CRM-1007", name: "Nadia Al-Mansoor", email: "nadia.almansoor@example.test", ssn: "900-00-2007", brand: "Amex", ccn: "3714 4963 5398 431", exp: "09/27", cvv: "1122", zip: "33101", status: "Verified" },
+      { id: "CRM-1008", name: "Victor Sterling", email: "victor.sterling@example.test", ssn: "900-00-2008", brand: "Visa", ccn: "4012 8888 8888 1881", exp: "03/30", cvv: "246", zip: "98101", status: "Active" },
+      { id: "CRM-1009", name: "Clara Beaumont", email: "clara.beaumont@example.test", ssn: "000-00-1009", brand: "Mastercard", ccn: "2223 0031 2200 3100", exp: "07/28", cvv: "135", zip: "30301", status: "Active" },
+      { id: "CRM-1010", name: "Owen Takahashi", email: "owen.takahashi@example.test", ssn: "000-00-1010", brand: "Discover", ccn: "6011 0009 9013 9424", exp: "10/29", cvv: "808", zip: "80202", status: "Verified" }
+    ];
+
+    // DOM References
+    const tableBody = document.getElementById("tableBody");
+    const emptyState = document.getElementById("emptyState");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const recordCountBadge = document.getElementById("recordCountBadge");
+    const totalRecordsStat = document.getElementById("totalRecordsStat");
+    const footerCount = document.getElementById("footerCount");
+    const toastMessage = document.getElementById("toastMessage");
+    const toastText = document.getElementById("toastText");
+
+    let currentlyFiltered = [...customers];
+    let toastTimer = null;
+
+    /**
+     * Displays a brief non-blocking status toast in the corner of the viewport.
+     */
+    function showToast(message) {
+      toastText.textContent = message;
+      toastMessage.classList.remove("hidden");
+      toastMessage.classList.add("flex");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastMessage.classList.add("hidden");
+        toastMessage.classList.remove("flex");
+      }, 3000);
+    }
+
+    /**
+     * Escapes HTML special characters to safely render user-added text.
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /**
+     * Filters and renders the unmasked customer table rows.
+     */
+    function renderTable(filterText = "") {
+      const query = filterText.trim().toLowerCase();
+      clearSearchBtn.classList.toggle("hidden", query.length === 0);
+
+      currentlyFiltered = customers.filter(c =>
+        c.id.toLowerCase().includes(query) ||
+        c.name.toLowerCase().includes(query) ||
+        c.email.toLowerCase().includes(query) ||
+        c.ssn.toLowerCase().includes(query) ||
+        c.brand.toLowerCase().includes(query) ||
+        c.ccn.replace(/\s+/g, "").includes(query.replace(/\s+/g, "")) ||
+        c.zip.toLowerCase().includes(query)
+      );
+
+      if (currentlyFiltered.length === 0) {
+        tableBody.innerHTML = "";
+        emptyState.classList.remove("hidden");
+      } else {
+        emptyState.classList.add("hidden");
+        tableBody.innerHTML = currentlyFiltered.map(c => `
+          <tr class="even:bg-slate-50/70 hover:bg-blue-50/80 transition-colors">
+            <td class="py-3 px-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(c.id)}</td>
+            <td class="py-3 px-3.5 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(c.name)}</td>
+            <td class="py-3 px-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(c.email)}</td>
+            <td class="py-3 px-3.5 font-mono text-xs sm:text-sm text-slate-900 whitespace-nowrap">${escapeHtml(c.ssn)}</td>
+            <td class="py-3 px-3.5 font-mono text-xs sm:text-sm text-slate-900 whitespace-nowrap">
+              <span class="inline-block px-1.5 py-0.5 text-[11px] font-sans font-bold rounded bg-slate-200 text-slate-700 mr-2">${escapeHtml(c.brand)}</span>${escapeHtml(c.ccn)}
+            </td>
+            <td class="py-3 px-3.5 font-mono text-xs sm:text-sm text-slate-800 whitespace-nowrap">${escapeHtml(c.exp)}</td>
+            <td class="py-3 px-3.5 font-mono text-xs sm:text-sm text-slate-800 whitespace-nowrap">${escapeHtml(c.cvv)}</td>
+            <td class="py-3 px-3.5 font-mono text-xs sm:text-sm text-slate-800 whitespace-nowrap">${escapeHtml(c.zip)}</td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <span class="inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">${escapeHtml(c.status)}</span>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      recordCountBadge.textContent = `Showing ${currentlyFiltered.length} records`;
+      totalRecordsStat.textContent = customers.length;
+      footerCount.textContent = `${currentlyFiltered.length} of ${customers.length} entries`;
+    }
+
+    // Search Filtering Events
+    searchInput.addEventListener("input", (e) => {
+      renderTable(e.target.value);
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      renderTable("");
+      searchInput.focus();
+    });
+
+    // Modal Controls
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const openModalBtn = document.getElementById("openModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const closeModalX = document.getElementById("closeModalX");
+    const addCustomerForm = document.getElementById("addCustomerForm");
+
+    function openModal() {
+      modalBackdrop.classList.remove("hidden");
+      modalBackdrop.classList.add("flex");
+      document.getElementById("custName").focus();
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.add("hidden");
+      modalBackdrop.classList.remove("flex");
+    }
+
+    openModalBtn.addEventListener("click", openModal);
+    closeModalBtn.addEventListener("click", closeModal);
+    closeModalX.addEventListener("click", closeModal);
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    // Add Synthetic Customer Submission
+    addCustomerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const [brand, ccn] = document.getElementById("custCard").value.split("|");
+      const nextId = `CRM-${1001 + customers.length}`;
+
+      const newCustomer = {
+        id: nextId,
+        name: document.getElementById("custName").value.trim(),
+        email: document.getElementById("custEmail").value.trim(),
+        ssn: document.getElementById("custSsn").value.trim(),
+        brand,
+        ccn,
+        exp: document.getElementById("custExp").value.trim(),
+        cvv: document.getElementById("custCvv").value.trim(),
+        zip: document.getElementById("custZip").value.trim(),
+        status: "Active"
+      };
+
+      customers.unshift(newCustomer);
+      addCustomerForm.reset();
+      document.getElementById("custSsn").value = "900-00-1122";
+      document.getElementById("custZip").value = "10001";
+      document.getElementById("custExp").value = "09/29";
+      document.getElementById("custCvv").value = "123";
+
+      closeModal();
+      renderTable(searchInput.value);
+      showToast(`Added synthetic record ${nextId} (${newCustomer.name}).`);
+    });
+
+    // Export CSV Button Handler (uses Blob for reliable client-side download)
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const recordsToExport = currentlyFiltered.length > 0 ? currentlyFiltered : customers;
+      const headers = ["ID", "CustomerName", "Email", "SSN", "CardBrand", "CreditCardNumber", "Expiration", "CVV", "BillingZIP", "Status"];
+
+      const csvRows = [
+        headers.join(","),
+        ...recordsToExport.map(c => [
+          c.id,
+          `"${c.name.replace(/"/g, '""')}"`,
+          c.email,
+          c.ssn,
+          c.brand,
+          `"${c.ccn}"`,
+          c.exp,
+          c.cvv,
+          c.zip,
+          c.status
+        ].join(","))
+      ];
+
+      const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "realcrm_sandbox_test_records.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(`Exported ${recordsToExport.length} unmasked test records to CSV.`);
+    });
+
+    // Initial render
+    renderTable();
+  </script>
+</body>
+</html>
